@@ -1,0 +1,27 @@
+
+--- local cluster node test: np 1, nodes 1 ---
+Hello from rank 0 (id 31948, hostname n01) out of 1 processes.
+All 1 processes checked in. I'm the root process running at n01.
+
+--- local cluster node test: np 2, nodes 1 ---
+Hello from rank 0 (id 31958, hostname n01) out of 2 processes.
+All 2 processes checked in. I'm the root process running at n01.
+Hello from rank 1 (id 31959, hostname n01) out of 2 processes.
+
+--- local cluster node test: np 4, nodes 1 ---
+Hello from rank 2 (id 31983, hostname n01) out of 4 processes.
+Hello from rank 3 (id 31985, hostname n01) out of 4 processes.
+Hello from rank 0 (id 31981, hostname n01) out of 4 processes.
+Hello from rank 1 (id 31982, hostname n01) out of 4 processes.
+All 4 processes checked in. I'm the root process running at n01.
+
+--- local cluster node test: np 8, nodes 1 ---
+Hello from rank 4 (id 32021, hostname n01) out of 8 processes.
+Hello from rank 7 (id 32033, hostname n01) out of 8 processes.
+Hello from rank 0 (id 32013, hostname n01) out of 8 processes.
+Hello from rank 2 (id 32017, hostname n01) out of 8 processes.
+Hello from rank 3 (id 32018, hostname n01) out of 8 processes.
+Hello from rank 6 (id 32028, hostname n01) out of 8 processes.
+Hello from rank 1 (id 32015, hostname n01) out of 8 processes.
+Hello from rank 5 (id 32024, hostname n01) out of 8 processes.
+All 8 processes checked in. I'm the root process running at n01.

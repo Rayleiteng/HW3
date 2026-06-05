@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=hw3_hello_2nodes
-#SBATCH --partition=cpu
+#SBATCH --partition=cpu-x
 #SBATCH --nodes=2
 #SBATCH --ntasks=8
 #SBATCH --ntasks-per-node=4
@@ -16,7 +16,11 @@ fi
 cd "$SLURM_SUBMIT_DIR"
 make
 
-for n in 2 4 8; do
-	printf '\n--- multi-node cluster test: np %s, nodes 2 ---\n' "$n"
-	mpirun -np "$n" ./hello
-done
+printf '\n--- multi-node cluster test: np 2, nodes 2 ---\n'
+srun -n 2 --nodes=2 --ntasks-per-node=1 ./hello
+
+printf '\n--- multi-node cluster test: np 4, nodes 2 ---\n'
+srun -n 4 --nodes=2 --ntasks-per-node=2 ./hello
+
+printf '\n--- multi-node cluster test: np 8, nodes 2 ---\n'
+srun -n 8 --nodes=2 --ntasks-per-node=4 ./hello

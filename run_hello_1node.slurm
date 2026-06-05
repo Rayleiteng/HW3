@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=hw3_hello_1node
-#SBATCH --partition=cpu
+#SBATCH --partition=cpu-x
 #SBATCH --nodes=1
 #SBATCH --ntasks=8
 #SBATCH --time=00:05:00
@@ -17,5 +17,5 @@ make
 
 for n in 1 2 4 8; do
 	printf '\n--- local cluster node test: np %s, nodes 1 ---\n' "$n"
-	mpirun -np "$n" ./hello
+	srun -n "$n" ./hello
 done
