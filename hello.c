@@ -16,12 +16,14 @@ int	main(int argc, char *argv[])
     int pid = getpid();
 	printf("Hello from rank %d (id %d, hostname %s) out of %d processes.\n",
 		rank, pid, hostname, size);
+	fflush(stdout);
 
     // Barrier: global synchronization (use sparingly!)    
     MPI_Barrier(MPI_COMM_WORLD);
     
     if(rank==0){
         printf("All %d processes checked in. I'm the root process running at %s.\n",size,hostname);
+        fflush(stdout);
     }
 	// Clean up
 	MPI_Finalize();
