@@ -1,0 +1,9 @@
+{
+    "C_Cpp.default.configurationProvider": "",
+    "C_Cpp.default.compilerPath": "/usr/bin/mpicc",
+    "C_Cpp.default.includePath": [
+        "${workspaceFolder}/**",
+        "/usr/lib/x86_64-linux-gnu/openmpi/include",
+        "/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi"
+    ]
+}

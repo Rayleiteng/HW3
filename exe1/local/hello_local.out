@@ -1,0 +1,27 @@
+
+--- local np 1 ---
+Hello from rank 0 (id 37949, hostname ltttt) out of 1 processes.
+All 1 processes checked in. I'm the root process running at ltttt.
+
+--- local np 2 ---
+Hello from rank 0 (id 37961, hostname ltttt) out of 2 processes.
+All 2 processes checked in. I'm the root process running at ltttt.
+Hello from rank 1 (id 37962, hostname ltttt) out of 2 processes.
+
+--- local np 4 ---
+Hello from rank 0 (id 37971, hostname ltttt) out of 4 processes.
+Hello from rank 1 (id 37972, hostname ltttt) out of 4 processes.
+Hello from rank 2 (id 37973, hostname ltttt) out of 4 processes.
+Hello from rank 3 (id 37975, hostname ltttt) out of 4 processes.
+All 4 processes checked in. I'm the root process running at ltttt.
+
+--- local np 8 ---
+Hello from rank 3 (id 37990, hostname ltttt) out of 8 processes.
+Hello from rank 4 (id 37991, hostname ltttt) out of 8 processes.
+Hello from rank 5 (id 37995, hostname ltttt) out of 8 processes.
+Hello from rank 6 (id 37998, hostname ltttt) out of 8 processes.
+Hello from rank 7 (id 38002, hostname ltttt) out of 8 processes.
+Hello from rank 0 (id 37986, hostname ltttt) out of 8 processes.
+All 8 processes checked in. I'm the root process running at ltttt.
+Hello from rank 1 (id 37987, hostname ltttt) out of 8 processes.
+Hello from rank 2 (id 37988, hostname ltttt) out of 8 processes.
