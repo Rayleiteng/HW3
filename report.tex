@@ -1,0 +1,251 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{amsmath}
+
+\title{Computer Architecture -- Homework 3 Report}
+\author{Group: \underline{\hspace{4cm}}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\section*{Exercise 1: First Parallel Program}
+
+\subsection*{Implementation}
+
+The program \texttt{hello.c} initializes MPI, obtains each process rank with
+\texttt{MPI\_Comm\_rank}, obtains the total number of processes with
+\texttt{MPI\_Comm\_size}, and prints the process id and hostname using
+\texttt{getpid()} and \texttt{gethostname()}. After each rank prints its
+message, all processes enter an \texttt{MPI\_Barrier}. Rank 0 then prints the
+final summary line.
+
+\subsection*{Local Execution}
+
+The local version is stored in \texttt{exe1/local}. The output file is
+\texttt{exe1/local/hello\_local.out}. Runs were performed with
+\(N = 1, 2, 4, 8\) MPI processes.
+
+For \(N=1\), the output order is necessarily deterministic because only one
+process exists. For \(N>1\), the order of the per-rank lines is not
+deterministic. All ranks execute concurrently, and the order observed in the
+terminal depends on scheduling, buffering, and MPI output forwarding. The
+\texttt{MPI\_Barrier} only guarantees that rank 0 executes the summary print
+after all ranks have reached the barrier; it does not force the individual
+``Hello'' lines to appear in rank order.
+
+\subsection*{Cluster Execution}
+
+The cluster version is stored in \texttt{exe1/cluster}. Two SLURM scripts are
+provided:
+
+\begin{itemize}
+    \item \texttt{run\_hello\_1node.slurm}: runs with one node and
+    \(N = 1, 2, 4, 8\).
+    \item \texttt{run\_hello\_2nodes.slurm}: runs with two nodes and
+    \(N = 2, 4, 8\).
+\end{itemize}
+
+The corresponding output files are \texttt{hello\_1node.out} and
+\texttt{hello\_2nodes.out}. In the one-node run, all printed hostnames are the
+same. In the two-node run, the output shows ranks distributed over two
+different hostnames, for example \texttt{n09} and \texttt{n20}. The per-rank
+output order is still not deterministic, and in the multi-node case the order
+can be even less predictable because output is collected from different
+machines through the cluster runtime.
+
+\section*{Exercise 2: Ping-Pong Latency Benchmark}
+
+\subsection*{Implementation}
+
+The source file \texttt{pingpong.c} implements a ping-pong benchmark using
+\texttt{MPI\_Send} and \texttt{MPI\_Recv}. Rank 0 sends a buffer of \(n\)
+doubles to rank 1, and rank 1 immediately sends the same buffer back. This is
+repeated \(R=1000\) times. Rank 0 measures the total elapsed time with
+\texttt{MPI\_Wtime()} and reports the average round-trip time.
+
+The tested message sizes are:
+
+\[
+n \in \{1, 4, 16, 64, 256, 1024, 4096, 16384, 65536\}
+\]
+
+where \(n\) is the number of doubles. Since each double has 8 bytes, the
+message size in bytes is \(8n\).
+
+\subsection*{Linear Model}
+
+The fitted model is:
+
+\[
+T(n) = 2(\alpha + \beta n)
+\]
+
+where \(T(n)\) is the average round-trip time and \(n\) is the message size in
+bytes. Expanding the equation gives:
+
+\[
+T(n) = 2\alpha + 2\beta n
+\]
+
+The Python script \texttt{fit\_pingpong.py} fits a straight line:
+
+\[
+T(n) = m n + c
+\]
+
+so:
+
+\[
+\alpha = \frac{c}{2}, \qquad \beta = \frac{m}{2}
+\]
+
+The bandwidth is computed as:
+
+\[
+B = \frac{1}{\beta}
+\]
+
+and reported in MB/s.
+
+\subsection*{Results}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Run & \(\alpha\) (s) & \(\alpha\) (\(\mu\)s) & \(\beta\) (s/byte) & Bandwidth (MB/s) \\
+\midrule
+Local &
+\(1.720400199403\times 10^{-6}\) &
+1.720400 &
+\(2.341110827946\times 10^{-10}\) &
+4271.476549 \\
+Cluster, 2 nodes &
+\(9.297531759933\times 10^{-5}\) &
+92.975318 &
+\(9.041590188522\times 10^{-9}\) &
+110.600014 \\
+\bottomrule
+\end{tabular}
+\caption{Ping-pong latency and bandwidth fitted from local and cluster runs.}
+\end{table}
+
+The cluster latency is much larger than the local latency because messages must
+travel between different nodes through the cluster interconnect. The effective
+bandwidth is also lower in the two-node run than in the local run.
+
+\subsection*{Bonus: Send Mode Comparison}
+
+The optional bonus implementation is stored in \texttt{exe2/bonus}. It compares
+\texttt{MPI\_Send}, \texttt{MPI\_Ssend}, and \texttt{MPI\_Bsend}. The local
+comparison plot is shown in Figure~\ref{fig:send-modes}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{exe2/bonus/local/send_mode_comparison.png}
+\caption{Comparison of \texttt{MPI\_Send}, \texttt{MPI\_Ssend}, and
+\texttt{MPI\_Bsend} for the local ping-pong benchmark.}
+\label{fig:send-modes}
+\end{figure}
+
+\texttt{MPI\_Send} is the standard blocking send. For small messages, MPI may
+use an eager protocol and buffer data internally. \texttt{MPI\_Ssend} is a
+synchronous send and only completes once the matching receive has started, so it
+can be slower for small messages. \texttt{MPI\_Bsend} is a buffered send and
+requires the user to attach a buffer with \texttt{MPI\_Buffer\_attach}; once the
+message is copied into that buffer, the send call may return earlier.
+
+\section*{Exercise 3}
+
+\subsection*{Implementation}
+
+The source file \texttt{distributed\_file.c} implements the required
+read--scatter--compute--gather--write pipeline. Rank 0 reads the input file
+\texttt{data\_in.dat}, whose first line contains the matrix dimensions. The
+matrix size is then broadcast to all ranks with \texttt{MPI\_Bcast}. After that,
+the matrix values are evenly distributed with \texttt{MPI\_Scatter}.
+
+Each process receives a local buffer of size \(m\). For each local index
+\(i_{\text{local}}\), the process adds the rank-dependent noise:
+
+\[
+\tilde{u}_i = u_i + A_r \sin\left(2\pi \frac{i_{\text{local}}}{m}\right),
+\qquad
+A_r = 0.1(r + 1)
+\]
+
+The modified local buffers are collected back on rank 0 with
+\texttt{MPI\_Gather}. Rank 0 writes the result to \texttt{data\_out.dat} using
+the same text format as the input file.
+
+\subsection*{Test Case}
+
+The test input uses a \(32 \times 32\) matrix full of zeros, for a total of
+1024 values. The local test was run with four MPI processes. Therefore each
+rank receives:
+
+\[
+m = \frac{1024}{4} = 256
+\]
+
+values. The output file contains one header line plus 1024 data lines. The
+observed amplitudes for the four blocks are:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ccc}
+\toprule
+Rank & Expected amplitude & Observed value range \\
+\midrule
+0 & 0.1 & \([-0.1, 0.1]\) \\
+1 & 0.2 & \([-0.2, 0.2]\) \\
+2 & 0.3 & \([-0.3, 0.3]\) \\
+3 & 0.4 & \([-0.4, 0.4]\) \\
+\bottomrule
+\end{tabular}
+\caption{Verification of rank-dependent noise for Exercise 3.}
+\end{table}
+
+\subsection*{Analysis Questions}
+
+\paragraph{Why is \texttt{MPI\_Bcast} needed for the matrix size?}
+Only rank 0 reads the input file. The other ranks do not know the matrix
+dimensions until rank 0 broadcasts them. Without this broadcast, non-root
+processes could not correctly allocate their local buffers or know how many
+values they should receive in \texttt{MPI\_Scatter}.
+
+\paragraph{What happens if the matrix size is not divisible by \(p\)?}
+A plain \texttt{MPI\_Scatter} with a single equal count cannot distribute all
+values evenly if the total matrix size is not divisible by the number of
+processes. Two possible strategies are:
+
+\begin{itemize}
+    \item use \texttt{MPI\_Scatterv} and \texttt{MPI\_Gatherv}, assigning
+    different local counts to different ranks;
+    \item pad the input with extra dummy values until the total number of
+    values is divisible by \(p\), and ignore the padded values when writing the
+    final output.
+\end{itemize}
+
+\paragraph{What alternative I/O strategy avoids loading the whole file on rank 0?}
+For very large files, an alternative is MPI parallel I/O. For example, processes
+can use \texttt{MPI\_File\_open} and \texttt{MPI\_File\_read\_at\_all} so that
+each process reads its own portion of the file directly instead of requiring
+rank 0 to load the entire matrix into memory.
+
+\section*{Exercise 4}
+
+This section will be completed later.
+
+\section*{Exercise 5}
+
+This section will be completed later.
+
+\end{document}

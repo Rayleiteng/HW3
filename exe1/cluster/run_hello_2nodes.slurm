@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name=hw3_hello_2nodes
-#SBATCH --partition=cpu-x
+#SBATCH --partition=cpu
 #SBATCH --nodes=2
 #SBATCH --ntasks=8
 #SBATCH --ntasks-per-node=4
@@ -9,18 +9,13 @@
 
 set -euo pipefail
 
-if command -v module >/dev/null 2>&1; then
-	module load OpenMPI/4.1.1-GCC-10.3.0
-fi
+source /etc/profile.d/z00_lmod.sh
+module load OpenMPI/4.1.1-GCC-10.3.0
 
 cd "$SLURM_SUBMIT_DIR"
-make
 
-printf '\n--- multi-node cluster test: np 2, nodes 2 ---\n'
-srun -n 2 --nodes=2 --ntasks-per-node=1 ./hello
-
-printf '\n--- multi-node cluster test: np 4, nodes 2 ---\n'
-srun -n 4 --nodes=2 --ntasks-per-node=2 ./hello
-
-printf '\n--- multi-node cluster test: np 8, nodes 2 ---\n'
-srun -n 8 --nodes=2 --ntasks-per-node=4 ./hello
+for n in 2 4 8; do
+    ppn=$((n / 2))
+    printf '\n--- multi-node cluster test: np %s, nodes 2 ---\n' "$n"
+    mpirun -np "$n" --map-by ppr:"$ppn":node ./hello_2nodes
+done

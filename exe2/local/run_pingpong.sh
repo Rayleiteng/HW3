@@ -9,4 +9,4 @@ do
     mpirun -np 2 ./pingpong "$n" >> results.csv
 done
 
-python3 fit_pingpong.py results.csv > fit_local.txt
+python3 fit_pingpong.py > fit_local.txt
