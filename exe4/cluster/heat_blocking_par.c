@@ -3,6 +3,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#define EVEN_SEND_RIGHT 0
+#define EVEN_RECEIVE_RIGHT 1
+#define EVEN_RECEIVE_LEFT 2
+#define EVEN_SEND_LEFT 3
+
 static double exact_solution(double x, double L, double uL, double uR)
 {
     return uL + (uR - uL) * x / L;
@@ -15,21 +20,21 @@ static void exchange_halos(double *u, int m, int rank, int size, double uL, doub
 
     if (rank % 2 == 0) {
         if (right < size) {
-            MPI_Send(&u[m], 1, MPI_DOUBLE, right, 100, MPI_COMM_WORLD);
-            MPI_Recv(&u[m + 1], 1, MPI_DOUBLE, right, 101, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            MPI_Send(&u[m], 1, MPI_DOUBLE, right, EVEN_SEND_RIGHT, MPI_COMM_WORLD);
+            MPI_Recv(&u[m + 1], 1, MPI_DOUBLE, right, EVEN_RECEIVE_RIGHT, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
         }
         if (left >= 0) {
-            MPI_Recv(&u[0], 1, MPI_DOUBLE, left, 200, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
-            MPI_Send(&u[1], 1, MPI_DOUBLE, left, 201, MPI_COMM_WORLD);
+            MPI_Recv(&u[0], 1, MPI_DOUBLE, left, EVEN_RECEIVE_LEFT, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            MPI_Send(&u[1], 1, MPI_DOUBLE, left, EVEN_SEND_LEFT, MPI_COMM_WORLD);
         }
     } else {
         if (left >= 0) {
-            MPI_Recv(&u[0], 1, MPI_DOUBLE, left, 100, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
-            MPI_Send(&u[1], 1, MPI_DOUBLE, left, 101, MPI_COMM_WORLD);
+            MPI_Recv(&u[0], 1, MPI_DOUBLE, left, EVEN_SEND_RIGHT, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            MPI_Send(&u[1], 1, MPI_DOUBLE, left, EVEN_RECEIVE_RIGHT, MPI_COMM_WORLD);
         }
         if (right < size) {
-            MPI_Send(&u[m], 1, MPI_DOUBLE, right, 200, MPI_COMM_WORLD);
-            MPI_Recv(&u[m + 1], 1, MPI_DOUBLE, right, 201, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            MPI_Send(&u[m], 1, MPI_DOUBLE, right, EVEN_RECEIVE_LEFT, MPI_COMM_WORLD);
+            MPI_Recv(&u[m + 1], 1, MPI_DOUBLE, right, EVEN_SEND_LEFT, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
         }
     }
 

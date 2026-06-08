@@ -6,11 +6,6 @@ hello
 pingpong
 distributed_file
 *.o
-*.out
-
-# Generated benchmark/output data
-results.csv
-data_out.dat
 
 # Windows alternate data stream files copied into WSL
 *:Zone.Identifier

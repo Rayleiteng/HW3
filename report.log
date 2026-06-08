@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.6.8)  9 JUN 2026 00:38
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.6.8)  9 JUN 2026 02:03
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -420,19 +420,19 @@ de_comparison_cluster_2nodes.png>]
 LaTeX Font Info:    Font shape `OT1/cmtt/bx/n' in size <10.95> not available
 (Font)              Font shape `OT1/cmtt/m/n' tried instead on input line 236.
  [4] [5]
-<exe4/local/heat_evolution.png, id=69, 578.16pt x 361.35pt>
-File: exe4/local/heat_evolution.png Graphic file (type png)
-<use exe4/local/heat_evolution.png>
-Package pdftex.def Info: exe4/local/heat_evolution.png  used on input line 349.
-
+<exe4/local/heat_result_seq_plot.png, id=69, 578.16pt x 361.35pt>
+File: exe4/local/heat_result_seq_plot.png Graphic file (type png)
+<use exe4/local/heat_result_seq_plot.png>
+Package pdftex.def Info: exe4/local/heat_result_seq_plot.png  used on input lin
+e 363.
 (pdftex.def)             Requested size: 407.66833pt x 254.79037pt.
- [6 <./exe4/local/heat_evolution.png>]
-<exe5/local/timings_local.png, id=81, 1084.05pt x 289.08pt>
+ [6 <./exe4/local/heat_result_seq_plot.png>]
+<exe5/local/timings_local.png, id=79, 1084.05pt x 289.08pt>
 File: exe5/local/timings_local.png Graphic file (type png)
 <use exe5/local/timings_local.png>
-Package pdftex.def Info: exe5/local/timings_local.png  used on input line 384.
+Package pdftex.def Info: exe5/local/timings_local.png  used on input line 398.
 (pdftex.def)             Requested size: 452.9679pt x 120.79082pt.
- [7 <./exe5/local/timings_local.png>] (./report.aux)
+ [7 <./exe5/local/timings_local.png>] [8] (./report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -441,8 +441,8 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 9759 strings out of 476182
- 150430 string characters out of 5795596
+ 9760 strings out of 476182
+ 150478 string characters out of 5795596
  1936975 words of memory out of 5000000
  31614 multiletter control sequences out of 15000+600000
  564983 words of font info for 61 fonts, out of 8000000 for 9000
@@ -460,10 +460,10 @@ c/amsfonts/cm/cmr17.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfo
 nts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/c
 msy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.p
 fb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb>
-Output written on report.pdf (7 pages, 736958 bytes).
+Output written on report.pdf (8 pages, 737955 bytes).
 PDF statistics:
- 158 PDF objects out of 1000 (max. 8388607)
- 114 compressed objects within 2 object streams
- 40 named destinations out of 1000 (max. 500000)
+ 162 PDF objects out of 1000 (max. 8388607)
+ 117 compressed objects within 2 object streams
+ 41 named destinations out of 1000 (max. 500000)
  21 words of extra memory for PDF output out of 10000 (max. 10000000)
 

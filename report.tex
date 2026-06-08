@@ -313,24 +313,33 @@ The local update uses the stencil:
 u_i^{n+1} = u_i^n + r(u_{i-1}^n - 2u_i^n + u_{i+1}^n)
 \]
 
-\subsection*{Verification}
+\subsection*{Verification and Results}
 
-The sequential and parallel versions were run locally with \(M=1024\),
-\(N_t=10000\), and \texttt{int\_save=100}. The parallel run used four MPI
-processes. The final sequential and parallel snapshots were identical up to the
-printed precision.
+The sequential and parallel versions were run with \(M=1024\),
+\(N_t=10000\), and \texttt{int\_save=100}. The local parallel run used four
+MPI processes. The cluster parallel run used two nodes and four MPI processes,
+with two processes per node.
+
+The sequential and parallel output files were compared directly. The local
+sequential and parallel results were byte-identical, and the same was true for
+the cluster run. The local and cluster sequential results were also identical.
+This is the expected result: the parallel program changes how the domain is
+distributed and communicated, but it solves the same finite-difference problem
+with the same parameters and update formula.
 
 \begin{table}[H]
 \centering
-\begin{tabular}{lrr}
+\begin{tabular}{llrr}
 \toprule
-Version & Time (s) & Maximum error \\
+Run & Version & Time (s) & Maximum error \\
 \midrule
-Sequential & 0.117885283 & 0.781023656718 \\
-Parallel, 4 processes & 0.162419714 & 0.781023656718 \\
+Local & Sequential & 0.105608896 & 0.781023656718 \\
+Local & Parallel, 4 processes & 0.118827096 & 0.781023656718 \\
+Cluster, 2 nodes & Sequential & 0.127729078 & 0.781023656718 \\
+Cluster, 2 nodes & Parallel, 4 processes & 1.101370606 & 0.781023656718 \\
 \bottomrule
 \end{tabular}
-\caption{Exercise 4 local verification results.}
+\caption{Exercise 4 verification results for local and cluster runs.}
 \end{table}
 
 The analytical steady state is:
@@ -342,12 +351,17 @@ u^*(x) = u_L + (u_R-u_L)\frac{x}{L}
 The final error is still relatively large because the default final physical
 time is only \(t \approx 0.3807\), so the solution has not fully reached steady
 state yet. However, the evolution plot shows heat diffusing from the left
-boundary into the domain.
+boundary into the domain. The parallel version is not faster for this small
+case because the computation per process is small, while the program still pays
+for halo exchanges, gathering snapshots, and MPI runtime overhead. The purpose
+of this exercise is therefore mainly to verify the blocking communication
+pattern and correctness of the domain decomposition; larger performance tests
+are considered in Exercise 5.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.9\textwidth]{exe4/local/heat_evolution.png}
-\caption{Evolution of the one-dimensional heat equation solution.}
+\includegraphics[width=0.9\textwidth]{exe4/local/heat_result_seq_plot.png}
+\caption{Sequential evolution of the one-dimensional heat equation solution.}
 \label{fig:heat-evolution}
 \end{figure}
 
