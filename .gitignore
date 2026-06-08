@@ -1,0 +1,20 @@
+# VS Code local workspace settings
+.vscode/
+
+# Compiled binaries
+hello
+pingpong
+distributed_file
+*.o
+*.out
+
+# Generated benchmark/output data
+results.csv
+data_out.dat
+
+# Windows alternate data stream files copied into WSL
+*:Zone.Identifier
+
+# Python cache
+__pycache__/
+*.pyc
