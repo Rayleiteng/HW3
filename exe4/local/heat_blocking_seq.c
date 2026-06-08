@@ -2,15 +2,13 @@
 #include <mpi.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 static double exact_solution(double x, double L, double uL, double uR)
 {
     return uL + (uR - uL) * x / L;
 }
 
-static void write_snapshot(FILE *out, const double *u, int M, double L,
-                           int step, double time)
+static void write_snapshot(FILE *out, const double *u, int M, double L, int step, double time)
 {
     double dx = L / (M + 1);
 
@@ -50,7 +48,6 @@ int main(int argc, char **argv)
     double dx = L / (M + 1);
     double dt = 0.4 * dx * dx / kappa;
     double r = kappa * dt / (dx * dx);
-    int write_output = strcmp(output_file, "none") != 0;
 
     double *u = calloc((size_t)(M + 2), sizeof(double));
     double *unew = calloc((size_t)(M + 2), sizeof(double));
@@ -68,10 +65,8 @@ int main(int argc, char **argv)
     unew[M + 1] = uR;
 
     FILE *out = NULL;
-    if (write_output) {
-        out = fopen(output_file, "w");
-    }
-    if (write_output && out == NULL) {
+    out = fopen(output_file, "w");
+    if (out == NULL) {
         fprintf(stderr, "Could not open output file.\n");
         free(u);
         free(unew);
@@ -79,9 +74,7 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    if (write_output) {
-        write_snapshot(out, u, M, L, 0, 0.0);
-    }
+    write_snapshot(out, u, M, L, 0, 0.0);
 
     double start = MPI_Wtime();
     for (int step = 1; step <= Nt; ++step) {
@@ -95,15 +88,13 @@ int main(int argc, char **argv)
         u = unew;
         unew = tmp;
 
-        if (write_output && (step % int_save == 0 || step == Nt)) {
+        if (step % int_save == 0 || step == Nt) {
             write_snapshot(out, u, M, L, step, step * dt);
         }
     }
     double end = MPI_Wtime();
 
-    if (write_output) {
-        fclose(out);
-    }
+    fclose(out);
 
     double max_error = 0.0;
     for (int i = 0; i < M + 2; ++i) {

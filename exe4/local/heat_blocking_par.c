@@ -2,15 +2,13 @@
 #include <mpi.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 
 static double exact_solution(double x, double L, double uL, double uR)
 {
     return uL + (uR - uL) * x / L;
 }
 
-static void exchange_halos(double *u, int m, int rank, int size,
-                           double uL, double uR)
+static void exchange_halos(double *u, int m, int rank, int size, double uL, double uR)
 {
     int left = rank - 1;
     int right = rank + 1;
@@ -18,24 +16,20 @@ static void exchange_halos(double *u, int m, int rank, int size,
     if (rank % 2 == 0) {
         if (right < size) {
             MPI_Send(&u[m], 1, MPI_DOUBLE, right, 100, MPI_COMM_WORLD);
-            MPI_Recv(&u[m + 1], 1, MPI_DOUBLE, right, 101,
-                     MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            MPI_Recv(&u[m + 1], 1, MPI_DOUBLE, right, 101, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
         }
         if (left >= 0) {
-            MPI_Recv(&u[0], 1, MPI_DOUBLE, left, 200,
-                     MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            MPI_Recv(&u[0], 1, MPI_DOUBLE, left, 200, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
             MPI_Send(&u[1], 1, MPI_DOUBLE, left, 201, MPI_COMM_WORLD);
         }
     } else {
         if (left >= 0) {
-            MPI_Recv(&u[0], 1, MPI_DOUBLE, left, 100,
-                     MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            MPI_Recv(&u[0], 1, MPI_DOUBLE, left, 100, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
             MPI_Send(&u[1], 1, MPI_DOUBLE, left, 101, MPI_COMM_WORLD);
         }
         if (right < size) {
             MPI_Send(&u[m], 1, MPI_DOUBLE, right, 200, MPI_COMM_WORLD);
-            MPI_Recv(&u[m + 1], 1, MPI_DOUBLE, right, 201,
-                     MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+            MPI_Recv(&u[m + 1], 1, MPI_DOUBLE, right, 201, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
         }
     }
 
@@ -47,12 +41,9 @@ static void exchange_halos(double *u, int m, int rank, int size,
     }
 }
 
-static void gather_and_write(FILE *out, double *u, double *full, int m, int M,
-                             double L, int step, double time, int rank)
+static void gather_and_write(FILE *out, double *u, double *full, int m, int M, double L, int step, double time, int rank)
 {
-    MPI_Gather(&u[1], m, MPI_DOUBLE,
-               full, m, MPI_DOUBLE,
-               0, MPI_COMM_WORLD);
+    MPI_Gather(&u[1], m, MPI_DOUBLE, full, m, MPI_DOUBLE, 0, MPI_COMM_WORLD);
 
     if (rank == 0) {
         double dx = L / (M + 1);
@@ -107,7 +98,6 @@ int main(int argc, char **argv)
     double dx = L / (M + 1);
     double dt = 0.4 * dx * dx / kappa;
     double r = kappa * dt / (dx * dx);
-    int write_output = strcmp(output_file, "none") != 0;
 
     double *u = calloc((size_t)(m + 2), sizeof(double));
     double *unew = calloc((size_t)(m + 2), sizeof(double));
@@ -125,11 +115,9 @@ int main(int argc, char **argv)
     if (rank == 0) {
         u[0] = uL;
         unew[0] = uL;
-        if (write_output) {
-            full = malloc((size_t)M * sizeof(double));
-            out = fopen(output_file, "w");
-        }
-        if (write_output && (full == NULL || out == NULL)) {
+        full = malloc((size_t)M * sizeof(double));
+        out = fopen(output_file, "w");
+        if (full == NULL || out == NULL) {
             fprintf(stderr, "Rank 0 could not allocate output data.\n");
             free(u);
             free(unew);
@@ -146,9 +134,7 @@ int main(int argc, char **argv)
         unew[m + 1] = uR;
     }
 
-    if (write_output) {
-        gather_and_write(out, u, full, m, M, L, 0, 0.0, rank);
-    }
+    gather_and_write(out, u, full, m, M, L, 0, 0.0, rank);
 
     MPI_Barrier(MPI_COMM_WORLD);
     double start = MPI_Wtime();
@@ -164,7 +150,7 @@ int main(int argc, char **argv)
         u = unew;
         unew = tmp;
 
-        if (write_output && (step % int_save == 0 || step == Nt)) {
+        if (step % int_save == 0 || step == Nt) {
             gather_and_write(out, u, full, m, M, L, step, step * dt, rank);
         }
     }
@@ -196,17 +182,13 @@ int main(int argc, char **argv)
     }
 
     double max_error = 0.0;
-    MPI_Reduce(&local_max_error, &max_error, 1, MPI_DOUBLE,
-               MPI_MAX, 0, MPI_COMM_WORLD);
+    MPI_Reduce(&local_max_error, &max_error, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
 
     if (rank == 0) {
-        printf("M=%d Nt=%d int_save=%d processes=%d dt=%.12e r=%.6f\n",
-               M, Nt, int_save, size, dt, r);
+        printf("M=%d Nt=%d int_save=%d processes=%d dt=%.12e r=%.6f\n", M, Nt, int_save, size, dt, r);
         printf("time_seconds=%.12e\n", end - start);
         printf("max_error=%.12e\n", max_error);
-        if (write_output) {
-            fclose(out);
-        }
+        fclose(out);
     }
 
     free(u);
