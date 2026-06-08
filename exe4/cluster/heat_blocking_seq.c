@@ -81,9 +81,6 @@ int main(int argc, char **argv)
         for (int i = 1; i <= M; ++i) {
             unew[i] = u[i] + r * (u[i - 1] - 2.0 * u[i] + u[i + 1]);
         }
-        unew[0] = uL;
-        unew[M + 1] = uR;
-
         double *tmp = u;
         u = unew;
         unew = tmp;
