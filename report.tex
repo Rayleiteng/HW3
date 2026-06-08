@@ -118,6 +118,7 @@ and reported in MB/s.
 
 \begin{table}[H]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lrrrr}
 \toprule
 Run & \(\alpha\) (s) & \(\alpha\) (\(\mu\)s) & \(\beta\) (s/byte) & Bandwidth (MB/s) \\
@@ -128,12 +129,13 @@ Local &
 \(2.341110827946\times 10^{-10}\) &
 4271.476549 \\
 Cluster, 2 nodes &
-\(9.297531759933\times 10^{-5}\) &
-92.975318 &
-\(9.041590188522\times 10^{-9}\) &
-110.600014 \\
+\(9.370406443882\times 10^{-5}\) &
+93.704064 &
+\(9.058755727147\times 10^{-9}\) &
+110.390437 \\
 \bottomrule
 \end{tabular}
+}
 \caption{Ping-pong latency and bandwidth fitted from local and cluster runs.}
 \end{table}
 
@@ -153,6 +155,17 @@ comparison plot is shown in Figure~\ref{fig:send-modes}.
 \caption{Comparison of \texttt{MPI\_Send}, \texttt{MPI\_Ssend}, and
 \texttt{MPI\_Bsend} for the local ping-pong benchmark.}
 \label{fig:send-modes}
+\end{figure}
+
+The same comparison was also run on two cluster nodes. The measured cluster
+results are shown in Figure~\ref{fig:send-modes-cluster}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{exe2/bonus/cluster/send_mode_comparison_cluster_2nodes.png}
+\caption{Comparison of \texttt{MPI\_Send}, \texttt{MPI\_Ssend}, and
+\texttt{MPI\_Bsend} for the two-node cluster ping-pong benchmark.}
+\label{fig:send-modes-cluster}
 \end{figure}
 
 \texttt{MPI\_Send} is the standard blocking send. For small messages, MPI may
@@ -198,6 +211,10 @@ m = \frac{1024}{4} = 256
 values. The output file contains one header line plus 1024 data lines. The
 observed amplitudes for the four blocks are:
 
+The same test was also executed on the cluster using two nodes and four MPI
+processes. The cluster output file also contains 1025 lines and the same
+rank-dependent amplitude ranges.
+
 \begin{table}[H]
 \centering
 \begin{tabular}{ccc}
@@ -242,10 +259,164 @@ rank 0 to load the entire matrix into memory.
 
 \section*{Exercise 4}
 
-This section will be completed later.
+\subsection*{Sequential and Parallel Solvers}
+
+The sequential solver is implemented in \texttt{heat\_blocking\_seq.c}. The
+parallel solver is implemented in \texttt{heat\_blocking\_par.c}. Both programs
+use the default parameters from the assignment:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+Parameter & Value \\
+\midrule
+\(L\) & 1.0 \\
+\(\kappa\) & 0.01 \\
+\(M\) & 1024 interior points \\
+\(N_t\) & 10000 time steps \\
+\texttt{int\_save} & 100 \\
+\(u_L\) & 1.0 \\
+\(u_R\) & 0.0 \\
+\(u_0(x)\) & 0.0 \\
+\bottomrule
+\end{tabular}
+\caption{Default parameters for the heat equation solver.}
+\end{table}
+
+The time step is:
+
+\[
+\Delta t = 0.4\frac{\Delta x^2}{\kappa}
+\]
+
+which gives:
+
+\[
+r = \kappa\frac{\Delta t}{\Delta x^2} = 0.4
+\]
+
+This satisfies the explicit stability condition \(r \leq 1/2\).
+
+\subsection*{Halo Exchange}
+
+In the MPI implementation, the \(M\) interior points are divided evenly among
+the processes. Each rank allocates a local array of size \(m+2\), where the two
+extra entries are ghost cells. Before each update, neighboring ranks exchange
+their boundary values using blocking \texttt{MPI\_Send} and \texttt{MPI\_Recv}.
+Rank 0 sets its left ghost cell to \(u_L\), and the last rank sets its right
+ghost cell to \(u_R\).
+
+The local update uses the stencil:
+
+\[
+u_i^{n+1} = u_i^n + r(u_{i-1}^n - 2u_i^n + u_{i+1}^n)
+\]
+
+\subsection*{Verification}
+
+The sequential and parallel versions were run locally with \(M=1024\),
+\(N_t=10000\), and \texttt{int\_save=100}. The parallel run used four MPI
+processes. The final sequential and parallel snapshots were identical up to the
+printed precision.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Version & Time (s) & Maximum error \\
+\midrule
+Sequential & 0.114609245 & 0.781023656718 \\
+Parallel, 4 processes & 0.146411660 & 0.781023656718 \\
+\bottomrule
+\end{tabular}
+\caption{Exercise 4 local verification results.}
+\end{table}
+
+The analytical steady state is:
+
+\[
+u^*(x) = u_L + (u_R-u_L)\frac{x}{L}
+\]
+
+The final error is still relatively large because the default final physical
+time is only \(t \approx 0.3807\), so the solution has not fully reached steady
+state yet. However, the evolution plot shows heat diffusing from the left
+boundary into the domain.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{exe4/local/heat_evolution.png}
+\caption{Evolution of the one-dimensional heat equation solution.}
+\label{fig:heat-evolution}
+\end{figure}
 
 \section*{Exercise 5}
 
-This section will be completed later.
+\subsection*{Timing Method}
+
+The performance scripts reuse the Exercise 4 solvers. Timing is measured with
+\texttt{MPI\_Wtime}. For the sequential solver, the timer surrounds only the
+time-stepping loop. For the parallel solver, all processes synchronize with
+\texttt{MPI\_Barrier} before and after the loop, and rank 0 reports the elapsed
+time.
+
+For performance runs, the output filename is set to \texttt{none}, which
+disables writing solution snapshots. This prevents file I/O from dominating the
+timing measurements.
+
+\subsection*{Local Sample Results}
+
+The local benchmark script is stored in
+\texttt{exe5/local/run\_performance\_local.sh}. To keep the local run practical,
+the sample measurement used \(N_t=500\) and problem sizes up to
+\(M=1,048,576\). The tested process counts were:
+
+\[
+p \in \{1,2,4,8,16\}
+\]
+
+The timing table is stored in \texttt{exe5/local/timings\_local.csv}. The
+resulting plots are shown in Figure~\ref{fig:perf-local}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{exe5/local/timings_local.png}
+\caption{Local sample performance results for the parallel heat solver.}
+\label{fig:perf-local}
+\end{figure}
+
+For small problem sizes, communication and MPI startup overhead dominate the
+computation, so adding more processes does not improve runtime. For larger
+problem sizes, the computation per process increases and speedup improves up to
+a point. In the local WSL environment, the \(p=16\) runs are oversubscribed,
+which explains the drop in performance and efficiency for many cases.
+
+\subsection*{Cluster Benchmark Script}
+
+The full cluster benchmark script is stored in
+\texttt{exe5/cluster/run\_performance\_cluster.slurm}. It is configured for the
+assignment problem sizes:
+
+\[
+1024,\ 4096,\ 16384,\ 65536,\ 1048576,\ 16777216
+\]
+
+and process counts:
+
+\[
+p \in \{1,2,4,8,16\}
+\]
+
+The script writes \texttt{timings\_cluster.csv}, which can be copied back to the
+local machine and plotted with:
+
+\[
+\texttt{python3 plot\_performance.py timings\_cluster.csv}
+\]
+
+At the time of writing, the cluster SSH connection was unavailable from the
+local environment, so the full cluster table is prepared by script but has not
+yet been collected.
 
 \end{document}

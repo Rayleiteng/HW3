@@ -26,12 +26,6 @@ int main(int argc, char **argv)
 
     const char *input_file = "data_in.dat";
     const char *output_file = "data_out.dat";
-    if (argc >= 2) {
-        input_file = argv[1];
-    }
-    if (argc >= 3) {
-        output_file = argv[2];
-    }
 
     MPI_Init(&argc, &argv);
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);

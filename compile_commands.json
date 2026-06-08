@@ -1,0 +1,52 @@
+[
+  {
+    "directory": "/home/CA/HW3/exe1/local",
+    "command": "/usr/bin/mpicc -I/usr/lib/x86_64-linux-gnu/openmpi/include -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -c /home/CA/HW3/exe1/local/hello.c",
+    "file": "/home/CA/HW3/exe1/local/hello.c"
+  },
+  {
+    "directory": "/home/CA/HW3/exe1/cluster",
+    "command": "/usr/bin/mpicc -I/usr/lib/x86_64-linux-gnu/openmpi/include -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -c /home/CA/HW3/exe1/cluster/hello.c",
+    "file": "/home/CA/HW3/exe1/cluster/hello.c"
+  },
+  {
+    "directory": "/home/CA/HW3/exe2/local",
+    "command": "/usr/bin/mpicc -I/usr/lib/x86_64-linux-gnu/openmpi/include -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -c /home/CA/HW3/exe2/local/pingpong.c",
+    "file": "/home/CA/HW3/exe2/local/pingpong.c"
+  },
+  {
+    "directory": "/home/CA/HW3/exe2/cluster",
+    "command": "/usr/bin/mpicc -I/usr/lib/x86_64-linux-gnu/openmpi/include -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -c /home/CA/HW3/exe2/cluster/pingpong.c",
+    "file": "/home/CA/HW3/exe2/cluster/pingpong.c"
+  },
+  {
+    "directory": "/home/CA/HW3/exe2/bonus/local",
+    "command": "/usr/bin/mpicc -I/usr/lib/x86_64-linux-gnu/openmpi/include -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -c /home/CA/HW3/exe2/bonus/local/pingpong_bonus.c",
+    "file": "/home/CA/HW3/exe2/bonus/local/pingpong_bonus.c"
+  },
+  {
+    "directory": "/home/CA/HW3/exe3/local",
+    "command": "/usr/bin/mpicc -I/usr/lib/x86_64-linux-gnu/openmpi/include -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -c /home/CA/HW3/exe3/local/distributed_file.c",
+    "file": "/home/CA/HW3/exe3/local/distributed_file.c"
+  },
+  {
+    "directory": "/home/CA/HW3/exe4/local",
+    "command": "/usr/bin/mpicc -I/usr/lib/x86_64-linux-gnu/openmpi/include -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -c /home/CA/HW3/exe4/local/heat_blocking_seq.c",
+    "file": "/home/CA/HW3/exe4/local/heat_blocking_seq.c"
+  },
+  {
+    "directory": "/home/CA/HW3/exe4/local",
+    "command": "/usr/bin/mpicc -I/usr/lib/x86_64-linux-gnu/openmpi/include -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -c /home/CA/HW3/exe4/local/heat_blocking_par.c",
+    "file": "/home/CA/HW3/exe4/local/heat_blocking_par.c"
+  },
+  {
+    "directory": "/home/CA/HW3/exe5/local",
+    "command": "/usr/bin/mpicc -I/usr/lib/x86_64-linux-gnu/openmpi/include -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -c /home/CA/HW3/exe5/local/heat_blocking_seq.c",
+    "file": "/home/CA/HW3/exe5/local/heat_blocking_seq.c"
+  },
+  {
+    "directory": "/home/CA/HW3/exe5/local",
+    "command": "/usr/bin/mpicc -I/usr/lib/x86_64-linux-gnu/openmpi/include -I/usr/lib/x86_64-linux-gnu/openmpi/include/openmpi -c /home/CA/HW3/exe5/local/heat_blocking_par.c",
+    "file": "/home/CA/HW3/exe5/local/heat_blocking_par.c"
+  }
+]

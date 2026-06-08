@@ -14,6 +14,8 @@ module load OpenMPI/4.1.1-GCC-10.3.0
 
 cd "$SLURM_SUBMIT_DIR"
 
+mpicc hello.c -o hello_2nodes
+
 for n in 2 4 8; do
     ppn=$((n / 2))
     printf '\n--- multi-node cluster test: np %s, nodes 2 ---\n' "$n"

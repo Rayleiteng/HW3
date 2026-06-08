@@ -1,4 +1,4 @@
-alpha_seconds=9.297531759933e-05
-alpha_microseconds=92.975318
-beta_seconds_per_byte=9.041590188522e-09
-bandwidth_MB_per_s=110.600014
+alpha_seconds=9.370406443882e-05
+alpha_microseconds=93.704064
+beta_seconds_per_byte=9.058755727147e-09
+bandwidth_MB_per_s=110.390437
