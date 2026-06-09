@@ -409,6 +409,32 @@ problem sizes, the computation per process increases and speedup improves up to
 a point. In the local WSL environment, the \(p=16\) runs are oversubscribed,
 which explains the drop in performance and efficiency for many cases.
 
+\subsection*{Scalability Discussion}
+
+\paragraph{When communication dominates computation.}
+For small problems, communication dominates very quickly. With \(M=1024\), each
+process only updates a small number of grid points, but the program still pays
+for MPI startup, synchronization, and halo exchange. Therefore the parallel runs
+are slower than the sequential run.
+
+\paragraph{Effect of halo exchange.}
+Halo exchange limits scalability because every time step needs boundary data
+from neighboring ranks before the stencil update can continue. For larger
+problems this cost is less visible, and the speedup reaches about \(3.07\) for
+\(M=65536\) at \(p=8\), and about \(3.44\) for \(M=1048576\) at \(p=8\).
+
+\paragraph{Why efficiency decreases.}
+As \(p\) increases, each process owns fewer grid points, so the computation per
+process becomes smaller. However, the communication per time step is still
+needed. This is why efficiency decreases when more processes are used.
+
+\paragraph{Local versus cluster execution.}
+The local \(p=16\) runs are especially poor because WSL does not have sixteen
+physical cores available, so the processes are oversubscribed. On a real
+cluster, large problems should scale better because more physical cores are
+available, but communication between different nodes is also more expensive than
+communication inside one machine.
+
 \subsection*{Cluster Results}
 
 The full cluster benchmark script is stored in
