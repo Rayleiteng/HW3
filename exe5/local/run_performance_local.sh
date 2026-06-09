@@ -15,7 +15,7 @@ echo "implementation,M,Nt,processes,time_seconds,max_error" > timings_local.csv
 
 for M in $SIZES
 do
-    ./heat_blocking_seq "$M" "$NT" "$((NT + 1))" none > seq.tmp
+    ./heat_blocking_seq "$M" "$NT" > seq.tmp
     time_seconds=$(awk -F= '/time_seconds/ {print $2}' seq.tmp)
     max_error=$(awk -F= '/max_error/ {print $2}' seq.tmp)
     printf "seq,%s,%s,1,%s,%s\n" "$M" "$NT" "$time_seconds" "$max_error" >> timings_local.csv
@@ -25,7 +25,7 @@ do
         if [ $((M % p)) -ne 0 ]; then
             continue
         fi
-        mpirun --oversubscribe -np "$p" ./heat_blocking_par "$M" "$NT" "$((NT + 1))" none > par.tmp
+        mpirun --oversubscribe -np "$p" ./heat_blocking_par "$M" "$NT" > par.tmp
         time_seconds=$(awk -F= '/time_seconds/ {print $2}' par.tmp)
         max_error=$(awk -F= '/max_error/ {print $2}' par.tmp)
         printf "par,%s,%s,%s,%s,%s\n" "$M" "$NT" "$p" "$time_seconds" "$max_error" >> timings_local.csv

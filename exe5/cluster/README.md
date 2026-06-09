@@ -6,6 +6,8 @@ Submit the cluster benchmark with:
 sbatch run_performance_cluster.slurm
 ```
 
+The provided SLURM script uses 2 nodes, 16 tasks, and 8 tasks per node.
+
 The script writes `timings_cluster.csv` with the columns:
 
 ```text

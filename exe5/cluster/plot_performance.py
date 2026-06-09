@@ -32,7 +32,8 @@ def main():
     for M in sizes:
         ps = sorted(par_times[M])
         times = [par_times[M][p] for p in ps]
-        speedups = [seq_time[M] / par_times[M][p] for p in ps]
+        baseline = par_times[M][1]
+        speedups = [baseline / par_times[M][p] for p in ps]
         efficiencies = [speedups[i] / ps[i] for i in range(len(ps))]
 
         axes[0].plot(ps, times, marker="o", label=f"M={M}")
@@ -46,7 +47,7 @@ def main():
 
     axes[1].set_title("Speedup")
     axes[1].set_xlabel("Processes")
-    axes[1].set_ylabel("Tseq / Tp")
+    axes[1].set_ylabel("T1 / Tp")
 
     axes[2].set_title("Efficiency")
     axes[2].set_xlabel("Processes")

@@ -1,9 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=hw3_heat_perf
 #SBATCH --partition=cpu
-#SBATCH --nodes=4
+#SBATCH --nodes=2
 #SBATCH --ntasks=16
-#SBATCH --ntasks-per-node=4
+#SBATCH --ntasks-per-node=8
 #SBATCH --time=04:00:00
 #SBATCH --output=performance_cluster.out
 
@@ -26,7 +26,7 @@ echo "implementation,M,Nt,processes,time_seconds,max_error" > timings_cluster.cs
 for M in $SIZES
 do
     printf "Running sequential M=%s Nt=%s\n" "$M" "$NT"
-    ./heat_blocking_seq "$M" "$NT" "$((NT + 1))" none > seq.tmp
+    ./heat_blocking_seq "$M" "$NT" > seq.tmp
     time_seconds=$(awk -F= '/time_seconds/ {print $2}' seq.tmp)
     max_error=$(awk -F= '/max_error/ {print $2}' seq.tmp)
     printf "seq,%s,%s,1,%s,%s\n" "$M" "$NT" "$time_seconds" "$max_error" >> timings_cluster.csv
@@ -37,7 +37,7 @@ do
             continue
         fi
         printf "Running parallel M=%s Nt=%s p=%s\n" "$M" "$NT" "$p"
-        mpirun -np "$p" ./heat_blocking_par "$M" "$NT" "$((NT + 1))" none > par.tmp
+        mpirun -np "$p" ./heat_blocking_par "$M" "$NT" > par.tmp
         time_seconds=$(awk -F= '/time_seconds/ {print $2}' par.tmp)
         max_error=$(awk -F= '/max_error/ {print $2}' par.tmp)
         printf "par,%s,%s,%s,%s,%s\n" "$M" "$NT" "$p" "$time_seconds" "$max_error" >> timings_cluster.csv

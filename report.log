@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.6.8)  9 JUN 2026 13:16
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.6.8)  9 JUN 2026 14:24
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -430,9 +430,16 @@ Package pdftex.def Info: exe4/local/heat_evolution.png  used on input line 363.
 <exe5/local/timings_local.png, id=79, 1084.05pt x 289.08pt>
 File: exe5/local/timings_local.png Graphic file (type png)
 <use exe5/local/timings_local.png>
-Package pdftex.def Info: exe5/local/timings_local.png  used on input line 398.
+Package pdftex.def Info: exe5/local/timings_local.png  used on input line 401.
 (pdftex.def)             Requested size: 452.9679pt x 120.79082pt.
- [7 <./exe5/local/timings_local.png>] [8] (./report.aux)
+ [7 <./exe5/local/timings_local.png>]
+<exe5/cluster/timings_cluster.png, id=92, 1084.05pt x 289.08pt>
+File: exe5/cluster/timings_cluster.png Graphic file (type png)
+<use exe5/cluster/timings_cluster.png>
+Package pdftex.def Info: exe5/cluster/timings_cluster.png  used on input line 4
+38.
+(pdftex.def)             Requested size: 452.9679pt x 120.79082pt.
+ [8 <./exe5/cluster/timings_cluster.png>] (./report.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-22>
@@ -441,11 +448,11 @@ Package rerunfilecheck Info: File `report.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 9760 strings out of 476182
- 150436 string characters out of 5795596
+ 9767 strings out of 476182
+ 150708 string characters out of 5795596
  1936975 words of memory out of 5000000
- 31614 multiletter control sequences out of 15000+600000
- 564983 words of font info for 61 fonts, out of 8000000 for 9000
+ 31620 multiletter control sequences out of 15000+600000
+ 564647 words of font info for 59 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  75i,11n,79p,275b,510s stack positions out of 10000i,1000n,20000p,200000b,200000s
  </root/.texlive2023/texmf-var/fonts/pk/ljfour/jknappen/ec/tcrm1095.600pk></u
@@ -460,10 +467,10 @@ c/amsfonts/cm/cmr17.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfo
 nts/cm/cmr8.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/c
 msy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.p
 fb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt10.pfb>
-Output written on report.pdf (8 pages, 737955 bytes).
+Output written on report.pdf (8 pages, 944814 bytes).
 PDF statistics:
- 162 PDF objects out of 1000 (max. 8388607)
- 117 compressed objects within 2 object streams
- 41 named destinations out of 1000 (max. 500000)
- 21 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 168 PDF objects out of 1000 (max. 8388607)
+ 121 compressed objects within 2 object streams
+ 43 named destinations out of 1000 (max. 500000)
+ 26 words of extra memory for PDF output out of 10000 (max. 10000000)
 

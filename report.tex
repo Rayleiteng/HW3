@@ -375,9 +375,12 @@ time-stepping loop. For the parallel solver, all processes synchronize with
 \texttt{MPI\_Barrier} before and after the loop, and rank 0 reports the elapsed
 time.
 
-For performance runs, the output filename is set to \texttt{none}, which
-disables writing solution snapshots. This prevents file I/O from dominating the
-timing measurements.
+For performance runs, the Exercise 5 versions do not write solution snapshots.
+This prevents file I/O from dominating the timing measurements.
+Speedup is computed using the one-process parallel runtime as the baseline:
+\[
+S_p = \frac{T_1}{T_p}, \qquad E_p = \frac{S_p}{p}.
+\]
 
 \subsection*{Local Sample Results}
 
@@ -406,11 +409,15 @@ problem sizes, the computation per process increases and speedup improves up to
 a point. In the local WSL environment, the \(p=16\) runs are oversubscribed,
 which explains the drop in performance and efficiency for many cases.
 
-\subsection*{Cluster Benchmark Script}
+\subsection*{Cluster Results}
 
 The full cluster benchmark script is stored in
-\texttt{exe5/cluster/run\_performance\_cluster.slurm}. It is configured for the
-assignment problem sizes:
+\texttt{exe5/cluster/run\_performance\_cluster.slurm}. The full benchmark was
+run on two cluster nodes, \texttt{n09} and \texttt{n11}, with 16 MPI tasks and
+8 tasks per node. The job id was \texttt{203492}, and it completed successfully
+in 32 minutes and 5 seconds.
+
+The run used the assignment problem sizes:
 
 \[
 1024,\ 4096,\ 16384,\ 65536,\ 1048576,\ 16777216
@@ -422,15 +429,47 @@ and process counts:
 p \in \{1,2,4,8,16\}
 \]
 
-The script writes \texttt{timings\_cluster.csv}, which can be copied back to the
-local machine and plotted with:
+The complete timing table and SLURM output are stored in the
+\texttt{exe5/cluster} directory. The resulting plots are shown in
+Figure~\ref{fig:perf-cluster}.
 
-\[
-\texttt{python3 plot\_performance.py timings\_cluster.csv}
-\]
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{exe5/cluster/timings_cluster.png}
+\caption{Cluster performance results for the parallel heat solver.}
+\label{fig:perf-cluster}
+\end{figure}
 
-At the time of writing, the cluster SSH connection was unavailable from the
-local environment, so the full cluster table is prepared by script but has not
-yet been collected.
+\begin{table}[H]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{rrrrr}
+\toprule
+\(M\) & \(T_1\) parallel (s) & \(T_{16}\) parallel (s) & \(S_{16}\) & \(E_{16}\) \\
+\midrule
+1024 & 0.025684 & 3.481861 & 0.007376 & 0.000461 \\
+4096 & 0.290368 & 2.841672 & 0.102182 & 0.006386 \\
+16384 & 0.531516 & 1.007890 & 0.527355 & 0.032960 \\
+65536 & 1.521473 & 0.722557 & 2.105678 & 0.131605 \\
+1048576 & 29.682767 & 8.379832 & 3.542168 & 0.221385 \\
+16777216 & 471.637099 & 47.013204 & 10.032013 & 0.627001 \\
+\bottomrule
+\end{tabular}
+}
+\caption{Cluster speedup and efficiency at 16 MPI processes.}
+\end{table}
+
+For small sizes, increasing the process count does not help because each rank
+has very little computation, while every time step still requires halo exchange
+and synchronization. In the smallest cases, \(p=16\) is much slower than
+\(p=1\). As \(M\) increases, the amount of computation per process grows and
+the communication cost is better amortized. The largest case,
+\(M=16,777,216\), obtains a speedup of about \(10.0\) with 16 processes and an
+efficiency of about \(0.63\). Efficiency is still below ideal because halo
+exchange, synchronization, memory bandwidth limits, and cross-node communication
+all become visible as the number of processes increases. Some intermediate
+sizes show non-monotonic behavior, for example \(p=8\) can be faster than
+\(p=16\), because the extra processes add communication overhead without enough
+additional work to compensate.
 
 \end{document}
