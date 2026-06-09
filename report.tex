@@ -386,8 +386,8 @@ S_p = \frac{T_1}{T_p}, \qquad E_p = \frac{S_p}{p}.
 
 The local benchmark script is stored in
 \texttt{exe5/local/run\_performance\_local.sh}. To keep the local run practical,
-the sample measurement used \(N_t=500\) and problem sizes up to
-\(M=1,048,576\). The tested process counts were:
+the sample measurement used \(N_t=500\) with all assignment problem sizes. The
+tested process counts were:
 
 \[
 p \in \{1,2,4,8,16\}
@@ -433,7 +433,14 @@ The local \(p=16\) runs are especially poor because WSL does not have sixteen
 physical cores available, so the processes are oversubscribed. On a real
 cluster, large problems should scale better because more physical cores are
 available, but communication between different nodes is also more expensive than
-communication inside one machine.
+communication inside one machine. This difference is visible in the largest
+case. Locally, for \(M=16,777,216\), the best runtime occurs around \(p=4\)
+and then becomes worse for \(p=8\) and \(p=16\), mainly because local processes
+compete for the same CPU and memory bandwidth. On the cluster, the same largest
+case continues to benefit from more processes: the \(p=16\) run reaches a
+speedup of about \(10.0\) and an efficiency of about \(0.63\). This happens
+because the work is distributed across real compute nodes with more physical
+cores and higher aggregate memory bandwidth.
 
 \subsection*{Cluster Results}
 

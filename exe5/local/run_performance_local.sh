@@ -5,7 +5,7 @@ export OMPI_ALLOW_RUN_AS_ROOT=1
 export OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
 
 NT="${NT:-500}"
-SIZES="${SIZES:-1024 4096 16384 65536 1048576}"
+SIZES="${SIZES:-1024 4096 16384 65536 1048576 16777216}"
 PROCS="${PROCS:-1 2 4 8 16}"
 
 mpicc heat_blocking_seq.c -O2 -Wall -Wextra -o heat_blocking_seq -lm
