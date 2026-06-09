@@ -10,4 +10,4 @@ mpicc heat_blocking_par.c -O2 -Wall -Wextra -o heat_blocking_par -lm
 ./heat_blocking_seq 1024 10000 100 heat_result_seq.dat > heat_seq.out
 mpirun -np 4 ./heat_blocking_par 1024 10000 100 heat_result.dat > heat_par.out
 
-python3 plot_heat.py heat_result.dat heat_evolution.png
+python3 plot_heat.py
