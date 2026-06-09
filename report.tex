@@ -175,6 +175,46 @@ can be slower for small messages. \texttt{MPI\_Bsend} is a buffered send and
 requires the user to attach a buffer with \texttt{MPI\_Buffer\_attach}; once the
 message is copied into that buffer, the send call may return earlier.
 
+\subsection*{Observation and Analysis}
+
+The local plot shows that the three modes have similar behavior for very small
+messages, where the round-trip time is dominated by fixed latency and function
+call overhead. \texttt{MPI\_Ssend} is generally slower in this region because it
+requires a stronger handshake with the matching receive. For medium messages,
+\texttt{MPI\_Bsend} can be faster because the send call completes once the data
+has been copied into the user-provided buffer. In the local results, this is
+especially visible around the 8192-byte message size, where the buffered send
+has a lower round-trip time than the standard send. For larger messages, the
+curves become closer again because the cost of moving the payload itself starts
+to dominate the protocol overhead.
+
+The sudden change in the local \texttt{MPI\_Send} curve between the 2048-byte
+and 8192-byte messages is consistent with an internal protocol change in the MPI
+implementation. For small messages, \texttt{MPI\_Send} can use an eager
+protocol: the message is copied into an internal MPI buffer and the send can
+return before the receiver has fully participated. This makes \texttt{MPI\_Send}
+look similar to \texttt{MPI\_Bsend}. Once the message becomes larger, MPI may
+switch to another protocol, where the sender first performs a handshake
+with the receiver before transferring the data. In that regime,
+\texttt{MPI\_Send} behaves more like \texttt{MPI\_Ssend}. The exact threshold
+is implementation-dependent, so the transition point is not fixed by the MPI
+standard.
+
+The cluster plot has the same general trend, but all times are much larger than
+the local times because the benchmark runs between two different nodes. The
+message must cross the cluster interconnect, so network latency and bandwidth
+become the main limiting factors. In the cluster results, \texttt{MPI\_Ssend}
+is clearly more expensive for very small messages, while \texttt{MPI\_Send} and
+\texttt{MPI\_Bsend} are closer. For large messages, the three modes almost
+overlap because the data transfer time dominates the differences between eager,
+synchronous, and buffered protocols. The comparison shows that the send mode can
+matter for small and medium messages, but for large inter-node transfers the
+network cost is the dominant factor. Therefore, the local protocol transition is
+much easier to observe than the cluster transition: local communication is fast
+enough that the extra handshake cost is visible, while on the cluster the
+inter-node network latency and bandwidth cost dominate the measurement and hide
+most of the eager-to-rendezvous transition.
+
 \section*{Exercise 3}
 
 \subsection*{Implementation}
@@ -208,8 +248,26 @@ rank receives:
 m = \frac{1024}{4} = 256
 \]
 
-values. The output file contains one header line plus 1024 data lines. The
-observed amplitudes for the four blocks are:
+values. The output file contains one header line plus 1024 data lines.
+
+For the \(p=1\) verification step, the first and last few values of
+\texttt{data\_out.dat} were inspected. Since the input values are all zero, the
+output should follow \(0.1\sin(2\pi i/1024)\). The inspected values are:
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+Part of file & Representative output values \\
+\midrule
+First values & \(0.000000,\ 0.000614,\ 0.001227,\ 0.001841,\ 0.002454\) \\
+Last values & \(-0.003067,\ -0.002454,\ -0.001841,\ -0.001227,\ -0.000614\) \\
+\bottomrule
+\end{tabular}
+\caption{Inspection of the first and last values for the \(p=1\) Exercise 3 check.}
+\end{table}
+
+For the \(p=4\) run, the observed amplitudes for the four blocks are:
 
 The same test was also executed on the cluster using two nodes and four MPI
 processes. The cluster output file also contains 1025 lines and the same
@@ -504,5 +562,56 @@ all become visible as the number of processes increases. Some intermediate
 sizes show non-monotonic behavior, for example \(p=8\) can be faster than
 \(p=16\), because the extra processes add communication overhead without enough
 additional work to compensate.
+
+\subsection*{Additional Node-count Comparison}
+
+As an additional experiment, the \(p=16\) cluster run was repeated with the same
+total number of MPI processes but with different node counts. The tested layouts
+were 16 tasks on 1 node, 8 tasks per node on 2 nodes, and 4 tasks per node on
+4 nodes. The comparison is shown in Figure~\ref{fig:node-count-comparison}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{exe5/node_count_comparison.png}
+\caption{Comparison of \(p=16\) performance using 1, 2, and 4 cluster nodes.}
+\label{fig:node-count-comparison}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+Node layout & Best \(M\) & Best \(S_{16}\) & Best \(E_{16}\) \\
+\midrule
+1 node & 1048576 & 13.43 & 0.84 \\
+2 nodes & 16777216 & 10.03 & 0.63 \\
+4 nodes & 1048576 & 13.36 & 0.83 \\
+\bottomrule
+\end{tabular}
+\caption{Best observed \(p=16\) speedup for each node layout.}
+\end{table}
+
+The best problem size is not the same for every node layout. On 1 node, all
+16 ranks share the same physical machine and therefore compete for the same CPU
+resources and memory bandwidth. The medium-large case \(M=1,048,576\) has enough
+work to amortize MPI overhead, so it scales well. However, the largest case
+\(M=16,777,216\) puts much more pressure on the memory subsystem, and the
+speedup drops.
+
+The 2-node layout behaves differently. It has lower memory pressure per node than
+the 1-node layout, but only one main inter-node boundary if ranks are placed
+contiguously across the two nodes. For the largest problem, this gives a good
+balance: the computation is large enough to hide communication overhead, while
+the work is split over more aggregate memory bandwidth. This is why the largest
+case gives the best speedup for the 2-node run.
+
+The 4-node layout reduces the number of ranks per node even further, but it also
+spreads the job over more machines. This introduces more inter-node halo
+communication, synchronization, and node-to-node variability. For
+\(M=1,048,576\), the computation is already large enough to benefit from using
+several nodes, but the communication cost is still moderate. For
+\(M=16,777,216\), the runtime still improves compared with small cases, but the
+extra distributed-memory overhead prevents it from being the best speedup point
+for this layout.
 
 \end{document}
