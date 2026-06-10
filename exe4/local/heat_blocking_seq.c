@@ -28,21 +28,37 @@ int main(int argc, char **argv)
     double kappa = 0.01;
     double uL = 1.0;
     double uR = 0.0;
+    double u0 = 0.0;
     const char *output_file = "heat_result.dat";
 
     MPI_Init(&argc, &argv);
 
     if (argc >= 2) {
-        M = atoi(argv[1]);
+        L = atof(argv[1]);
     }
     if (argc >= 3) {
-        Nt = atoi(argv[2]);
+        kappa = atof(argv[2]);
     }
     if (argc >= 4) {
-        int_save = atoi(argv[3]);
+        M = atoi(argv[3]);
     }
     if (argc >= 5) {
-        output_file = argv[4];
+        Nt = atoi(argv[4]);
+    }
+    if (argc >= 6) {
+        int_save = atoi(argv[5]);
+    }
+    if (argc >= 7) {
+        uL = atof(argv[6]);
+    }
+    if (argc >= 8) {
+        uR = atof(argv[7]);
+    }
+    if (argc >= 9) {
+        u0 = atof(argv[8]);
+    }
+    if (argc >= 10) {
+        output_file = argv[9];
     }
 
     double dx = L / (M + 1);
@@ -57,6 +73,11 @@ int main(int argc, char **argv)
         free(unew);
         MPI_Finalize();
         return 1;
+    }
+
+    for (int i = 0; i < M + 2; ++i) {
+        u[i] = u0;
+        unew[i] = u0;
     }
 
     u[0] = uL;
@@ -101,7 +122,8 @@ int main(int argc, char **argv)
         }
     }
 
-    printf("M=%d Nt=%d int_save=%d dt=%.12e r=%.6f\n", M, Nt, int_save, dt, r);
+    printf("L=%.12e kappa=%.12e M=%d Nt=%d int_save=%d uL=%.12e uR=%.12e u0=%.12e dt=%.12e r=%.6f\n",
+           L, kappa, M, Nt, int_save, uL, uR, u0, dt, r);
     printf("time_seconds=%.12e\n", end - start);
     printf("max_error=%.12e\n", max_error);
 

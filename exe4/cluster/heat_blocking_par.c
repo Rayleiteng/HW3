@@ -46,7 +46,7 @@ static void exchange_halos(double *u, int m, int rank, int size, double uL, doub
     }
 }
 
-static void gather_and_write(FILE *out, double *u, double *full, int m, int M, double L, int step, double time, int rank)
+static void gather_and_write(FILE *out, double *u, double *full, int m, int M, double L, double uL, double uR, int step, double time, int rank)
 {
     MPI_Gather(&u[1], m, MPI_DOUBLE, full, m, MPI_DOUBLE, 0, MPI_COMM_WORLD);
 
@@ -54,11 +54,11 @@ static void gather_and_write(FILE *out, double *u, double *full, int m, int M, d
         double dx = L / (M + 1);
 
         fprintf(out, "# step %d time %.12e\n", step, time);
-        fprintf(out, "%.12e %.12e\n", 0.0, 1.0);
+        fprintf(out, "%.12e %.12e\n", 0.0, uL);
         for (int i = 0; i < M; ++i) {
             fprintf(out, "%.12e %.12e\n", (i + 1) * dx, full[i]);
         }
-        fprintf(out, "%.12e %.12e\n\n", L, 0.0);
+        fprintf(out, "%.12e %.12e\n\n", L, uR);
     }
 }
 
@@ -71,6 +71,7 @@ int main(int argc, char **argv)
     double kappa = 0.01;
     double uL = 1.0;
     double uR = 0.0;
+    double u0 = 0.0;
     const char *output_file = "heat_result.dat";
 
     int rank, size;
@@ -79,16 +80,31 @@ int main(int argc, char **argv)
     MPI_Comm_size(MPI_COMM_WORLD, &size);
 
     if (argc >= 2) {
-        M = atoi(argv[1]);
+        L = atof(argv[1]);
     }
     if (argc >= 3) {
-        Nt = atoi(argv[2]);
+        kappa = atof(argv[2]);
     }
     if (argc >= 4) {
-        int_save = atoi(argv[3]);
+        M = atoi(argv[3]);
     }
     if (argc >= 5) {
-        output_file = argv[4];
+        Nt = atoi(argv[4]);
+    }
+    if (argc >= 6) {
+        int_save = atoi(argv[5]);
+    }
+    if (argc >= 7) {
+        uL = atof(argv[6]);
+    }
+    if (argc >= 8) {
+        uR = atof(argv[7]);
+    }
+    if (argc >= 9) {
+        u0 = atof(argv[8]);
+    }
+    if (argc >= 10) {
+        output_file = argv[9];
     }
 
     if (M % size != 0) {
@@ -117,6 +133,11 @@ int main(int argc, char **argv)
         return 1;
     }
 
+    for (int i = 0; i < m + 2; ++i) {
+        u[i] = u0;
+        unew[i] = u0;
+    }
+
     if (rank == 0) {
         u[0] = uL;
         unew[0] = uL;
@@ -139,7 +160,7 @@ int main(int argc, char **argv)
         unew[m + 1] = uR;
     }
 
-    gather_and_write(out, u, full, m, M, L, 0, 0.0, rank);
+    gather_and_write(out, u, full, m, M, L, uL, uR, 0, 0.0, rank);
 
     MPI_Barrier(MPI_COMM_WORLD);
     double start = MPI_Wtime();
@@ -156,7 +177,7 @@ int main(int argc, char **argv)
         unew = tmp;
 
         if (step % int_save == 0 || step == Nt) {
-            gather_and_write(out, u, full, m, M, L, step, step * dt, rank);
+            gather_and_write(out, u, full, m, M, L, uL, uR, step, step * dt, rank);
         }
     }
 
@@ -190,7 +211,8 @@ int main(int argc, char **argv)
     MPI_Reduce(&local_max_error, &max_error, 1, MPI_DOUBLE, MPI_MAX, 0, MPI_COMM_WORLD);
 
     if (rank == 0) {
-        printf("M=%d Nt=%d int_save=%d processes=%d dt=%.12e r=%.6f\n", M, Nt, int_save, size, dt, r);
+        printf("L=%.12e kappa=%.12e M=%d Nt=%d int_save=%d uL=%.12e uR=%.12e u0=%.12e processes=%d dt=%.12e r=%.6f\n",
+               L, kappa, M, Nt, int_save, uL, uR, u0, size, dt, r);
         printf("time_seconds=%.12e\n", end - start);
         printf("max_error=%.12e\n", max_error);
         fclose(out);

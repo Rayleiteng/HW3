@@ -16,5 +16,5 @@ cd "$SLURM_SUBMIT_DIR"
 mpicc heat_blocking_seq.c -O2 -Wall -Wextra -o heat_blocking_seq -lm
 mpicc heat_blocking_par.c -O2 -Wall -Wextra -o heat_blocking_par -lm
 
-./heat_blocking_seq 1024 10000 100 heat_result_seq.dat > heat_seq.out
-mpirun -np 4 --map-by ppr:2:node ./heat_blocking_par 1024 10000 100 heat_result.dat > heat_par.out
+./heat_blocking_seq 1.0 0.01 1024 10000 100 1.0 0.0 0.0 heat_result_seq.dat > heat_seq.out
+mpirun -np 4 --map-by ppr:2:node ./heat_blocking_par 1.0 0.01 1024 10000 100 1.0 0.0 0.0 heat_result.dat > heat_par.out

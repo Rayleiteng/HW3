@@ -340,7 +340,12 @@ Parameter & Value \\
 \bottomrule
 \end{tabular}
 \caption{Default parameters for the heat equation solver.}
+\label{tab:heat-default-parameters}
 \end{table}
+
+The programs also accept these parameters from the command line, using the order
+\texttt{L kappa M Nt int\_save uL uR u0 output\_file}. When no arguments are
+provided, the default values in Table~\ref{tab:heat-default-parameters} are used.
 
 The time step is:
 
@@ -440,12 +445,12 @@ Speedup is computed using the one-process parallel runtime as the baseline:
 S_p = \frac{T_1}{T_p}, \qquad E_p = \frac{S_p}{p}.
 \]
 
-\subsection*{Local Sample Results}
+\subsection*{Local Results}
 
 The local benchmark script is stored in
-\texttt{exe5/local/run\_performance\_local.sh}. To keep the local run practical,
-the sample measurement used \(N_t=500\) with all assignment problem sizes. The
-tested process counts were:
+\texttt{exe5/local/run\_performance\_local.sh}. The local measurement used the
+same \(N_t=10000\) setting as the cluster benchmark and all assignment problem
+sizes. The tested process counts were:
 
 \[
 p \in \{1,2,4,8,16\}
@@ -457,7 +462,7 @@ resulting plots are shown in Figure~\ref{fig:perf-local}.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{exe5/local/timings_local.png}
-\caption{Local sample performance results for the parallel heat solver.}
+\caption{Local performance results for the parallel heat solver.}
 \label{fig:perf-local}
 \end{figure}
 
@@ -465,40 +470,12 @@ For small problem sizes, communication and MPI startup overhead dominate the
 computation, so adding more processes does not improve runtime. For larger
 problem sizes, the computation per process increases and speedup improves up to
 a point. In the local WSL environment, the \(p=16\) runs are oversubscribed,
-which explains the drop in performance and efficiency for many cases.
-
-\subsection*{Scalability Discussion}
-
-\paragraph{When communication dominates computation.}
-For small problems, communication dominates very quickly. With \(M=1024\), each
-process only updates a small number of grid points, but the program still pays
-for MPI startup, synchronization, and halo exchange. Therefore the parallel runs
-are slower than the sequential run.
-
-\paragraph{Effect of halo exchange.}
-Halo exchange limits scalability because every time step needs boundary data
-from neighboring ranks before the stencil update can continue. For larger
-problems this cost is less visible, and the speedup reaches about \(3.07\) for
-\(M=65536\) at \(p=8\), and about \(3.44\) for \(M=1048576\) at \(p=8\).
-
-\paragraph{Why efficiency decreases.}
-As \(p\) increases, each process owns fewer grid points, so the computation per
-process becomes smaller. However, the communication per time step is still
-needed. This is why efficiency decreases when more processes are used.
-
-\paragraph{Local versus cluster execution.}
-The local \(p=16\) runs are especially poor because WSL does not have sixteen
-physical cores available, so the processes are oversubscribed. On a real
-cluster, large problems should scale better because more physical cores are
-available, but communication between different nodes is also more expensive than
-communication inside one machine. This difference is visible in the largest
-case. Locally, for \(M=16,777,216\), the best runtime occurs around \(p=4\)
-and then becomes worse for \(p=8\) and \(p=16\), mainly because local processes
-compete for the same CPU and memory bandwidth. On the cluster, the same largest
-case continues to benefit from more processes: the \(p=16\) run reaches a
-speedup of about \(10.0\) and an efficiency of about \(0.63\). This happens
-because the work is distributed across real compute nodes with more physical
-cores and higher aggregate memory bandwidth.
+which explains the drop in performance and efficiency for several cases. For the
+largest local case, \(M=16,777,216\), performance improves up to \(p=8\), but
+\(p=16\) is slightly slower because the extra MPI ranks add scheduling and memory
+bandwidth pressure on the same machine (and by the way, my computer has only 8 
+physical cores and 16 logical cores thanks to hyperthreading, so this is another 
+reason why it gets worse efficiency).
 
 \subsection*{Cluster Results}
 
@@ -536,7 +513,7 @@ Figure~\ref{fig:perf-cluster}.
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{rrrrr}
 \toprule
-\(M\) & \(T_1\) parallel (s) & \(T_{16}\) parallel (s) & \(S_{16}\) & \(E_{16}\) \\
+\(M\) & \(T_1\)(s) & \(T_{16}\) parallel (s) & \(S_{16}\) & \(E_{16}\) \\
 \midrule
 1024 & 0.025684 & 3.481861 & 0.007376 & 0.000461 \\
 4096 & 0.290368 & 2.841672 & 0.102182 & 0.006386 \\
@@ -563,6 +540,40 @@ sizes show non-monotonic behavior, for example \(p=8\) can be faster than
 \(p=16\), because the extra processes add communication overhead without enough
 additional work to compensate.
 
+\subsection*{Scalability Discussion}
+
+\paragraph{When communication dominates computation.}
+For small problems, communication dominates very quickly. With \(M=1024\), each
+process only updates a small number of grid points, but the program still pays
+for MPI startup, synchronization, and halo exchange. Therefore the parallel runs
+are slower than the sequential run.
+
+\paragraph{Effect of halo exchange.}
+Halo exchange limits scalability because every time step needs boundary data
+from neighboring ranks before the stencil update can continue. For larger
+problems this cost is less visible. For example, in the cluster run the speedup
+reaches about \(3.38\) for \(M=65536\) at \(p=8\), and about \(4.19\) for
+\(M=1048576\) at \(p=8\).
+
+\paragraph{Why efficiency decreases.}
+As \(p\) increases, each process owns fewer grid points, so the computation per
+process becomes smaller. However, the communication per time step is still
+needed. This is why efficiency decreases when more processes are used.
+
+\paragraph{Local versus cluster execution.}
+The local \(p=16\) runs are especially poor because WSL does not have sixteen
+physical cores available, so the processes are oversubscribed. On a real
+cluster, large problems should scale better because more physical cores are
+available, but communication between different nodes is also more expensive than
+communication inside one machine. This difference is visible in the largest
+case. Locally, for \(M=16,777,216\), the best runtime occurs at \(p=8\), while
+\(p=16\) no longer improves because local processes compete for the same CPU and
+memory bandwidth. On the cluster, the same largest case
+continues to benefit from more processes: the \(p=16\) run reaches a speedup of
+about \(10.0\) and an efficiency of about \(0.63\). This happens because the work
+is distributed across real compute nodes with more physical cores and higher
+aggregate memory bandwidth.
+
 \subsection*{Additional Node-count Comparison}
 
 As an additional experiment, the \(p=16\) cluster run was repeated with the same
@@ -575,6 +586,18 @@ were 16 tasks on 1 node, 8 tasks per node on 2 nodes, and 4 tasks per node on
 \includegraphics[width=\textwidth]{exe5/node_count_comparison.png}
 \caption{Comparison of \(p=16\) performance using 1, 2, and 4 cluster nodes.}
 \label{fig:node-count-comparison}
+\end{figure}
+
+The individual performance plots for the 1-node and 4-node layouts are shown in
+Figure~\ref{fig:node-count-individual}. The 2-node performance plot was already
+shown in Figure~\ref{fig:perf-cluster}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.49\textwidth]{exe5/cluster_1node/timings_cluster.png}
+\includegraphics[width=0.49\textwidth]{exe5/cluster_4nodes/timings_cluster.png}
+\caption{Individual performance plots for the 1-node layout (left) and 4-node layout (right).}
+\label{fig:node-count-individual}
 \end{figure}
 
 \begin{table}[H]
